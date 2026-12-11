@@ -198,6 +198,16 @@
   .strikes i { width: 34px; height: 8px; border-radius: 6px; background: #e3c58f; }
   .strikes i.hit { background: var(--red); }
 
+  /* the problem */
+  .elsewhere .device-body > .post, .elsewhere .device-body > .drop { filter: saturate(.35); }
+  .av.bot { display: grid; place-items: center; background: #b8bcb6; color: #fff; font-weight: 700; font-size: 15px; }
+  .views { font-size: 12.500px; color: var(--muted); }
+  .wipe { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; text-align: center; padding: 28px; background: rgba(255,253,248,.94); opacity: 0; transition: opacity .7s ease; pointer-events: none; }
+  .wipe.on { opacity: 1; }
+  .wipe h3 { font-size: 27px; margin-bottom: 14px; }
+  .tally { display: grid; gap: 8px; font-size: 15px; text-align: left; }
+  .tally div { display: flex; align-items: center; gap: 10px; }
+
   /* closing */
   .join { background: var(--moss); color: var(--cream); padding: 110px 0 70px; text-align: center; }
   .join h2 { font-size: clamp(36px, 5.500vw, 58px); margin-bottom: 14px; }
@@ -235,7 +245,7 @@
 <header class="bar">
   <div class="wrap">
     <a class="wordmark" href="#top" aria-label="Moot">
-      <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="3.5" r="1.9" fill="none" stroke="#b9771c" stroke-width="1.2"/><g fill="currentColor"><circle cx="20.4" cy="7.1" r="2.4"/><circle cx="22.3" cy="15.1" r="2.4"/><circle cx="17.1" cy="21.6" r="2.4"/><circle cx="8.9" cy="21.6" r="2.4"/><circle cx="3.7" cy="15.1" r="2.4"/><circle cx="5.6" cy="7.1" r="2.4"/></g></svg>
+      <svg id="spin" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="3.5" r="1.9" fill="none" stroke="#b9771c" stroke-width="1.2"/><g fill="currentColor"><circle cx="20.4" cy="7.1" r="2.4"/><circle cx="22.3" cy="15.1" r="2.4"/><circle cx="17.1" cy="21.6" r="2.4"/><circle cx="8.9" cy="21.6" r="2.4"/><circle cx="3.7" cy="15.1" r="2.4"/><circle cx="5.6" cy="7.1" r="2.4"/></g></svg>
       moot
     </a>
     <div class="bar-right">
@@ -261,6 +271,60 @@
     <a class="btn" href="#join">Join the waiting list</a>
     <div class="scroll-hint">Scroll to see how it works<span aria-hidden="true">↓</span></div>
   </div>
+</section>
+
+<!-- ============ THE PROBLEM ============ -->
+<section class="scene flip elsewhere" data-steps="4" id="problem">
+  <div class="sticky"><div class="wrap scene-grid">
+    <div class="caps-col">
+      <p class="eyebrow">Why Moot</p>
+      <div class="pips"></div>
+      <div class="caps">
+        <div class="cap" data-at="0" data-until="1"><h2>You know how this goes.</h2><p>Somewhere else, a real person says something ordinary.</p></div>
+        <div class="cap" data-at="1" data-until="2"><h2>Then the replies arrive.</h2><p>Accounts that aren't people, posting to be seen by people.</p></div>
+        <div class="cap" data-at="2" data-until="3"><h2>Because attention pays.</h2><p>When posts earn by the view, the feed fills with whatever gets viewed. Nobody decided that. It's just what's rewarded.</p></div>
+        <div class="cap" data-at="3"><h2>We'd like to try it differently.</h2><p>Moot shows adverts too. The difference is that everyone posting is a person, and nobody posting is paid by the view.</p></div>
+      </div>
+    </div>
+    <div class="stage-col">
+      <div class="device">
+        <div class="device-head">Somewhere else <span class="pill">For you</span></div>
+        <div class="device-body">
+          <article class="post"><img class="av" src="img/av-owen.jpg" alt=""><div>
+            <div class="ph"><b>Owen</b><span class="h">@owen_plot14 · 4 min</span></div>
+            <p>Finally finished the shed. Three weekends and one trip to A&amp;E.</p>
+          </div></article>
+          <div class="drop" data-at="1"><div class="in"><article class="post reply"><span class="av bot">?</span><div>
+            <div class="ph"><b>user48291037</b><span class="h">· 4 min</span></div>
+            <p>Great post!! 🔥🔥 Check my profile for more 👉</p>
+          </div></article></div></div>
+          <div class="drop" data-at="1" style="transition-delay:.5s"><div class="in"><article class="post reply"><span class="av bot">?</span><div>
+            <div class="ph"><b>Crypto_Queen_9981</b><span class="h">· 4 min</span></div>
+            <p>This changed my life. I made £4,000 in a week, link in bio 💰</p>
+          </div></article></div></div>
+          <div class="drop" data-at="1" style="transition-delay:1s"><div class="in"><article class="post reply"><span class="av bot">?</span><div>
+            <div class="ph"><b>Sheds_Daily_Facts</b><span class="h">· 3 min</span></div>
+            <p>So true! As an AI language model, I also love sheds.</p>
+          </div></article></div></div>
+          <div class="drop" data-at="2"><div class="in"><article class="post"><span class="av bot">!</span><div>
+            <div class="ph"><b>ViralVault</b><span class="h">· promoted to you</span></div>
+            <p>You WON'T BELIEVE what this man found under his shed 😱 (thread 1/38)</p>
+            <span class="views">2.4M views · earning from every one</span>
+          </div></article></div></div>
+          <div class="drop" data-at="2" style="transition-delay:.5s"><div class="in"><div class="ad"><small>Sponsored</small><b>Sheds you'll regret not buying.</b> Chosen for you because you read one post about sheds.</div></div></div>
+        </div>
+        <div class="wipe" data-at="3"><div>
+          <h3>Not on Moot.</h3>
+          <div class="tally">
+            <div><span class="tick">✓</span>Every account is one verified person</div>
+            <div><span class="tick">✓</span>AI-generated posts are removed</div>
+            <div><span class="tick">✓</span>Nobody is paid by the view</div>
+            <div><span class="tick">✓</span>Adverts never follow what you read</div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </div></div>
 </section>
 
 <!-- ============ 1. JOINING ============ -->
@@ -589,6 +653,8 @@
   var scenes = [].slice.call(document.querySelectorAll('.scene'));
   var gate = document.getElementById('gate');
   var bar = document.getElementById('progress');
+  var spin = document.getElementById('spin');
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var frozen = /[?&]freeze=/.test(location.search);
 
   scenes.forEach(function (s) {
@@ -643,7 +709,10 @@
       }
     });
     var max = document.documentElement.scrollHeight - vh;
-    bar.style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 0) + '%';
+    var done = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+    bar.style.width = done * 100 + '%';
+    // The logo makes one full turn over the page, so the open seat is back at the top by the waiting list.
+    if (!calm) spin.style.transform = 'rotate(' + done * 360 + 'deg)';
   }
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
   window.addEventListener('scroll', onScroll, { passive: true });
