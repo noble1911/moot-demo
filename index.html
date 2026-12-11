@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Moot — a place for people. Only people.</title>
+<style>
+  :root {
+    --paper: #f5f1e6; --card: #fffdf8; --ink: #1b231f; --muted: #5f6a63; --line: #dcd5c2;
+    --moss: #1f4d3a; --moss-soft: #e3ece4; --ochre: #b9771c; --ochre-soft: #f6e9d0; --red: #9c3b2e;
+    --night: #111a16; --night-card: #1a2620; --night-line: #2b3b33; --cream: #f5f1e6;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bar: 56px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.12; margin: 0; }
+  p { margin: 0; }
+  img { display: block; max-width: 100%; }
+  button { font: inherit; cursor: pointer; }
+  a { color: var(--moss); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+
+  /* top bar */
+  .bar { position: fixed; inset: 0 0 auto 0; height: var(--bar); z-index: 20; background: rgba(245,241,230,.93); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+  .wordmark { display: flex; align-items: center; gap: 9px; font-family: var(--serif); font-size: 25px; font-weight: 600; color: var(--moss); text-decoration: none; }
+  .wordmark svg { width: 26px; height: 26px; }
+  .bar-right { display: flex; align-items: center; gap: 14px; }
+  .demo-note { font-size: 12.500px; color: var(--muted); }
+  .progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--ochre); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 10px 18px; border: 1px solid var(--moss); background: var(--moss); color: #fff; font-weight: 600; font-size: 15px; text-decoration: none; }
+  .btn:hover { background: #17392b; }
+  .btn.small { padding: 6px 13px; font-size: 14px; }
+  .btn.ghost { background: transparent; color: var(--moss); }
+  .btn.cream { background: var(--cream); color: var(--moss); border-color: var(--cream); }
+
+  /* hero */
+  .hero { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: calc(var(--bar) + 30px) 0 60px; }
+  .hero-logo { width: 132px; height: 132px; color: var(--moss); margin: 0 auto 26px; }
+  .hero-logo .d { transform-origin: center; transform-box: fill-box; animation: pop .5s both cubic-bezier(.3,1.6,.5,1); }
+  .hero-logo .seat { transform-origin: center; transform-box: fill-box; animation: pop .5s 1.300s both, seat 2.400s 2s infinite ease-in-out; color: var(--ochre); }
+  @keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes seat { 50% { transform: scale(1.22); } }
+  .eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ochre); font-weight: 700; }
+  .hero h1 { font-size: clamp(42px, 7vw, 76px); letter-spacing: -.02em; margin: 12px 0 18px; }
+  .hero h1 em { font-style: italic; color: var(--moss); }
+  .hero .lede { font-size: 20px; color: #3a443e; max-width: 33em; margin: 0 auto 28px; }
+  .scroll-hint { margin-top: 44px; font-size: 14px; color: var(--muted); }
+  .scroll-hint span { display: block; font-size: 22px; animation: bob 1.600s infinite ease-in-out; }
+  @keyframes bob { 50% { transform: translateY(7px); } }
+
+  /* scenes */
+  .scene { position: relative; }
+  .sticky { position: sticky; top: 0; height: 100vh; padding-top: var(--bar); display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; overflow: hidden; }
+  .scene-grid { width: 100%; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; }
+  .scene.flip .caps-col { order: 2; }
+  .caps { position: relative; min-height: 250px; }
+  .cap { position: absolute; inset: 0 0 auto 0; opacity: 0; transform: translateY(16px); transition: opacity .45s ease, transform .45s ease; pointer-events: none; }
+  .cap.on { opacity: 1; transform: none; }
+  .cap h2 { font-size: clamp(28px, 3.600vw, 42px); margin-bottom: 12px; }
+  .cap p { font-size: 18px; color: #3f4943; max-width: 26em; }
+  .pips { display: flex; gap: 6px; margin: 12px 0 18px; }
+  .pips i { width: 22px; height: 4px; border-radius: 4px; background: var(--line); transition: background .3s; }
+  .pips i.on { background: var(--moss); }
+  .stage-col { display: grid; place-items: center; min-width: 0; }
+
+  /* step-driven helpers */
+  .fade { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+  .fade.on { opacity: 1; transform: none; }
+  .drop { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .6s ease, opacity .5s ease; }
+  .drop.on { grid-template-rows: 1fr; opacity: 1; }
+  .drop > .in { overflow: hidden; min-height: 0; }
+  .show:not(.on) { display: none !important; }
+  .frozen * { transition: none !important; }
+
+  /* shared pieces */
+  .device { width: 470px; max-width: 100%; height: min(640px, calc(100vh - var(--bar) - 60px)); background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 30px 60px -34px rgba(27,35,31,.5); overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  .device-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 700; font-family: var(--serif); font-size: 18px; flex: none; }
+  .device-body { padding: 14px 16px; overflow: hidden; flex: 1; position: relative; }
+  .device-body::after { content: ""; position: absolute; inset: auto 0 0 0; height: 46px; background: linear-gradient(transparent, var(--card)); pointer-events: none; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12.500px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--muted); white-space: nowrap; }
+  .pill .cc { font-weight: 700; font-size: 10.500px; letter-spacing: .04em; color: var(--ink); background: var(--paper); border-radius: 4px; padding: 0 4px; }
+  .pill.village { border-color: #c3d6c8; background: var(--moss-soft); color: var(--moss); font-weight: 600; }
+  .pill.away { border-color: #e3c58f; background: var(--ochre-soft); color: #6d4610; }
+  .pill.warn { border-color: #e2bdb6; background: #f7e6e2; color: var(--red); font-weight: 700; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--moss); background: var(--moss-soft); border-radius: 999px; padding: 2px 8px; }
+  .av { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #cfd8cf; flex: none; }
+  .av.sm { width: 28px; height: 28px; }
+  .av.letter { display: grid; place-items: center; color: #fff; font-family: var(--serif); font-weight: 700; background: #a04a7c; }
+
+  .post { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 11px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .ph { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 7px; font-size: 14.500px; }
+  .ph .h { color: var(--muted); font-size: 13.500px; }
+  .post p { margin: 4px 0 8px; font-size: 15.500px; }
+  .photo { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; margin-bottom: 8px; background: #e6e0cf; }
+  .meta { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+  .acts { display: flex; gap: 16px; font-size: 13.500px; color: var(--muted); }
+  .acts .give { color: var(--ochre); font-weight: 600; }
+  .ad { border: 1px dashed var(--line); border-radius: 12px; background: #faf6ea; padding: 10px 12px; margin: 10px 0; }
+  .ad small { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+
+  /* scene 1: phone */
+  .phone { width: 340px; max-width: 100%; height: min(620px, calc(100vh - var(--bar) - 60px)); background: var(--card); border: 9px solid var(--ink); border-radius: 40px; position: relative; overflow: hidden; box-shadow: 0 34px 60px -30px rgba(27,35,31,.6); }
+  .screen { position: absolute; inset: 0; padding: 30px 22px 22px; display: flex; flex-direction: column; opacity: 0; transform: translateX(26px); transition: opacity .45s ease, transform .45s ease; pointer-events: none; }
+  .screen.on { opacity: 1; transform: none; }
+  .screen h3 { font-size: 23px; margin: 6px 0 8px; }
+  .screen .sub { font-size: 14.500px; color: var(--muted); margin-bottom: 16px; }
+  .input { border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; background: #fff; margin-bottom: 10px; font-size: 15px; }
+  .input small { display: block; font-size: 11.500px; color: var(--muted); }
+  .scan { position: relative; margin: 8px auto 16px; width: 100%; aspect-ratio: 1.58; border-radius: 14px; background: linear-gradient(135deg, #e9e2cf, #d9cfb4); padding: 16px; overflow: hidden; }
+  .scan .face { width: 30%; aspect-ratio: .8; border-radius: 8px; background: #b9ad8d; position: relative; overflow: hidden; }
+  .scan .face::before { content: ""; position: absolute; left: 50%; top: 18%; width: 42%; aspect-ratio: 1; border-radius: 50%; background: #8d8266; transform: translateX(-50%); }
+  .scan .face::after { content: ""; position: absolute; left: 50%; bottom: -18%; width: 84%; aspect-ratio: 1; border-radius: 50%; background: #8d8266; transform: translateX(-50%); }
+  .scan .rows { position: absolute; left: 42%; right: 16px; top: 18px; display: grid; gap: 9px; }
+  .scan .rows i { height: 8px; border-radius: 4px; background: #b9ad8d; }
+  .scan .rows i:nth-child(2) { width: 70%; } .scan .rows i:nth-child(3) { width: 85%; } .scan .rows i:nth-child(4) { width: 50%; }
+  .scan .mrz { position: absolute; left: 16px; right: 16px; bottom: 12px; height: 16px; background: repeating-linear-gradient(90deg, #a2977a 0 5px, transparent 5px 8px); opacity: .7; }
+  .scan .beam { position: absolute; left: 0; right: 0; height: 3px; background: var(--ochre); box-shadow: 0 0 16px 5px rgba(185,119,28,.55); animation: beam 1.800s infinite ease-in-out alternate; }
+  @keyframes beam { from { top: 6%; } to { top: 92%; } }
+  .corners { position: absolute; inset: 6px; border-radius: 12px; border: 2px dashed rgba(31,77,58,.55); }
+  .live { position: relative; width: 190px; height: 190px; margin: 6px auto 16px; }
+  .live svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .live .track { fill: none; stroke: var(--line); stroke-width: 5; }
+  .live .ring { fill: none; stroke: var(--moss); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 565; stroke-dashoffset: 565; transition: stroke-dashoffset 2.400s ease .3s; }
+  .screen.on .live .ring { stroke-dashoffset: 0; }
+  .live .head { position: absolute; inset: 14px; border-radius: 50%; background: #e3dcc8; overflow: hidden; }
+  .live .head::before { content: ""; position: absolute; left: 50%; top: 20%; width: 38%; aspect-ratio: 1; border-radius: 50%; background: #a99e80; transform: translateX(-50%); animation: turn 2.800s infinite ease-in-out; }
+  .live .head::after { content: ""; position: absolute; left: 50%; bottom: -30%; width: 78%; aspect-ratio: 1; border-radius: 50%; background: #a99e80; transform: translateX(-50%); }
+  @keyframes turn { 25% { transform: translateX(-66%); } 75% { transform: translateX(-34%); } }
+  .checks { display: grid; gap: 10px; margin-top: 6px; }
+  .check { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; background: #fff; opacity: 0; transform: translateY(10px); transition: opacity .4s ease, transform .4s ease; font-size: 15px; }
+  .screen.on .check { opacity: 1; transform: none; }
+  .tick { width: 24px; height: 24px; border-radius: 50%; background: var(--moss); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 700; flex: none; }
+  .facts { border: 1px solid var(--line); border-radius: 12px; background: #faf7ee; padding: 4px 13px; font-size: 14px; }
+  .facts div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .facts div:first-child { border-top: 0; }
+  .facts span:first-child { color: var(--muted); }
+  .never { margin-top: 12px; font-size: 13.500px; color: var(--red); }
+
+  /* scene 2: composer */
+  .composer { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: #fff; margin-bottom: 6px; position: relative; flex: none; }
+  .composer-top { display: grid; grid-template-columns: 40px 1fr; gap: 11px; min-height: 66px; }
+  .typed { font-size: 16px; min-height: 48px; }
+  .typed::after { content: ""; display: inline-block; width: 2px; height: 1.050em; background: var(--moss); vertical-align: -2px; margin-left: 1px; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .placeholder { color: var(--muted); font-size: 16px; }
+  .thumb { width: 74px; height: 54px; object-fit: cover; border-radius: 8px; margin-top: 6px; }
+  .composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 8px; }
+  .menu { position: absolute; left: 12px; top: calc(100% - 8px); z-index: 3; width: 220px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 34px -18px rgba(27,35,31,.45); padding: 6px; }
+  .menu div { padding: 8px 10px; border-radius: 8px; font-size: 14.500px; }
+  .menu .sel { background: var(--moss-soft); color: var(--moss); font-weight: 700; }
+
+  /* scene 3: village */
+  .village-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .stack { display: flex; }
+  .stack .av { margin-left: -8px; border: 2px solid var(--card); }
+  .stack .av:first-child { margin-left: 0; }
+  .reply { margin-left: 22px; }
+  .toast { position: absolute; left: 50%; bottom: 18px; z-index: 4; transform: translate(-50%, 30px); opacity: 0; background: var(--ink); color: var(--cream); border-radius: 999px; padding: 9px 16px; font-size: 14px; white-space: nowrap; transition: opacity .4s ease, transform .4s ease; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* scene 4: hamlet */
+  .night { background: var(--night); color: var(--cream); }
+  .night .cap p { color: #c3cbc2; }
+  .night .pips i { background: var(--night-line); } .night .pips i.on { background: var(--cream); }
+  .night .device { background: var(--night-card); border-color: var(--night-line); box-shadow: 0 30px 70px -30px #000; }
+  .night .device-head, .night .post { border-color: var(--night-line); }
+  .night .device-body::after { background: linear-gradient(transparent, var(--night-card)); }
+  .night .ph .h, .night .acts { color: #96a199; }
+  .night .pill { background: transparent; border-color: var(--night-line); color: #c3cbc2; }
+  .lock { font-size: 12px; font-weight: 700; color: #f1d9a8; background: rgba(185,119,28,.22); border-radius: 999px; padding: 2px 9px; font-family: var(--sans); }
+  .gate { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; text-align: center; padding: 26px; background: var(--night-card); transition: opacity .6s ease, transform .6s ease; }
+  .gate.off { opacity: 0; transform: scale(1.04); pointer-events: none; }
+  .gate svg { width: 54px; height: 54px; color: #f1d9a8; margin: 0 auto 14px; }
+  .gate h3 { font-size: 24px; margin-bottom: 6px; }
+  .invite { margin-top: 20px; border: 1px solid var(--night-line); border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 14.500px; }
+  .notes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+
+  /* scene 5: slop */
+  .slop-photo { height: 170px; }
+  .sheet { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 4; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 -14px 40px -18px rgba(27,35,31,.5); padding: 14px; transform: translateY(115%); transition: transform .5s ease; }
+  .sheet.on { transform: none; }
+  .sheet h3 { font-size: 18px; margin-bottom: 8px; }
+  .sheet div { padding: 9px 11px; border-radius: 9px; font-size: 14.500px; border: 1px solid transparent; }
+  .sheet .sel { background: #f7e6e2; border-color: #e2bdb6; color: var(--red); font-weight: 700; }
+  .panel { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 13px; margin-top: 12px; }
+  .panel h3 { font-size: 17px; }
+  .seats { display: flex; gap: 10px; margin: 12px 0 10px; }
+  .seat { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 15px; font-weight: 700; color: transparent; transition: background .35s ease, border-color .35s ease, color .35s ease; }
+  .drop.on .seat.yes { background: var(--red); border-color: var(--red); color: #fff; }
+  .drop.on .seat.unsure { border-color: var(--muted); color: var(--muted); }
+  .tomb { border: 1px dashed #e2bdb6; background: #fbf1ee; border-radius: 12px; padding: 12px 14px; color: var(--red); font-size: 14.500px; margin-top: 12px; }
+  .strike { border: 1px solid var(--line); border-radius: 14px; background: var(--ochre-soft); padding: 13px; margin-top: 12px; font-size: 14.500px; color: #55380d; }
+  .strikes { display: flex; gap: 6px; margin: 8px 0; }
+  .strikes i { width: 34px; height: 8px; border-radius: 6px; background: #e3c58f; }
+  .strikes i.hit { background: var(--red); }
+
+  /* closing */
+  .join { background: var(--moss); color: var(--cream); padding: 110px 0 70px; text-align: center; }
+  .join h2 { font-size: clamp(36px, 5.500vw, 58px); margin-bottom: 14px; }
+  .join .lede { font-size: 19px; color: #d5ddd2; max-width: 32em; margin: 0 auto 30px; }
+  .waitlist { display: grid; gap: 10px; max-width: 440px; margin: 0 auto; text-align: left; }
+  .field { display: flex; align-items: center; background: #fff; border-radius: 12px; padding: 0 14px; color: var(--muted); }
+  .field input { flex: 1; border: 0; outline: 0; background: none; font: inherit; padding: 13px 6px; min-width: 0; color: var(--ink); }
+  .waitlist .note { font-size: 13px; color: #c3cfc4; text-align: center; }
+  .done { display: none; max-width: 440px; margin: 0 auto; background: rgba(245,241,230,.12); border: 1px solid rgba(245,241,230,.3); border-radius: 12px; padding: 16px; }
+  .recap { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 46px auto 0; max-width: 720px; }
+  .recap span { border: 1px solid rgba(245,241,230,.3); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  .foot { margin-top: 50px; font-size: 13px; color: #b5c2b7; }
+  .foot a { color: var(--cream); }
+
+  @media (max-width: 860px) {
+    .scene-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .scene.flip .caps-col { order: 0; }
+    .sticky { align-items: start; }
+    .scene-grid { padding-top: 14px; }
+    .caps { min-height: 150px; }
+    .cap h2 { font-size: 24px; margin-bottom: 6px; }
+    .cap p { font-size: 15.500px; }
+    .pips { margin: 6px 0 10px; }
+    .device, .phone { height: calc(100vh - var(--bar) - 236px); min-height: 330px; }
+    .demo-note { display: none; }
+    .photo { height: 110px; } .slop-photo { height: 110px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="wordmark" href="#top" aria-label="Moot">
+      <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="3.5" r="1.9" fill="none" stroke="#b9771c" stroke-width="1.2"/><g fill="currentColor"><circle cx="20.4" cy="7.1" r="2.4"/><circle cx="22.3" cy="15.1" r="2.4"/><circle cx="17.1" cy="21.6" r="2.4"/><circle cx="8.9" cy="21.6" r="2.4"/><circle cx="3.7" cy="15.1" r="2.4"/><circle cx="5.6" cy="7.1" r="2.4"/></g></svg>
+      moot
+    </a>
+    <div class="bar-right">
+      <span class="demo-note">Design demo. Everyone and everything shown is fictional.</span>
+      <a class="btn small" href="#join">Join the waiting list</a>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <svg class="hero-logo" viewBox="0 0 26 26" aria-hidden="true">
+      <g fill="currentColor">
+        <circle class="d" style="animation-delay:.10s" cx="20.4" cy="7.1" r="2.4"/><circle class="d" style="animation-delay:.28s" cx="22.3" cy="15.1" r="2.4"/><circle class="d" style="animation-delay:.46s" cx="17.1" cy="21.6" r="2.4"/><circle class="d" style="animation-delay:.64s" cx="8.9" cy="21.6" r="2.4"/><circle class="d" style="animation-delay:.82s" cx="3.7" cy="15.1" r="2.4"/><circle class="d" style="animation-delay:1s" cx="5.6" cy="7.1" r="2.4"/>
+      </g>
+      <circle class="seat" cx="13" cy="3.5" r="1.9" fill="none" stroke="currentColor" stroke-width="1.1"/>
+    </svg>
+    <p class="eyebrow">Launching first in the United Kingdom</p>
+    <h1>A place for people. <em>Only people.</em></h1>
+    <p class="lede">Moot is a social network where every account is one verified human. No bots, no AI-generated posts, and nobody paid by the view to flood your feed. There's a seat left for you.</p>
+    <a class="btn" href="#join">Join the waiting list</a>
+    <div class="scroll-hint">Scroll to see how it works<span aria-hidden="true">↓</span></div>
+  </div>
+</section>
+
+<!-- ============ 1. JOINING ============ -->
+<section class="scene" data-steps="5" id="joining">
+  <div class="sticky"><div class="wrap scene-grid">
+    <div class="caps-col">
+      <p class="eyebrow">1 · Joining</p>
+      <div class="pips"></div>
+      <div class="caps">
+        <div class="cap" data-at="0" data-until="1"><h2>Your invite arrives. Pick a name.</h2><p>Use your real name or a pseudonym. Either way, there is exactly one real person behind it.</p></div>
+        <div class="cap" data-at="1" data-until="2"><h2>Scan your ID.</h2><p>A passport or driving licence, checked by a specialist verification provider. The image never reaches Moot.</p></div>
+        <div class="cap" data-at="2" data-until="3"><h2>Show you're really there.</h2><p>A short liveness check confirms a living person is holding that document, not a photo or a script.</p></div>
+        <div class="cap" data-at="3" data-until="4"><h2>One person, one account.</h2><p>The provider confirms you don't already have an account. That single check is what keeps bots and duplicates out.</p></div>
+        <div class="cap" data-at="4"><h2>You're in.</h2><p>Moot keeps three things: that you passed, a reference number, and your document's country. Nothing else.</p></div>
+      </div>
+    </div>
+    <div class="stage-col">
+      <div class="phone">
+        <div class="screen" data-at="0" data-until="1">
+          <p class="eyebrow">Step 1 of 4</p>
+          <h3>Welcome to Moot</h3>
+          <p class="sub">How should people know you?</p>
+          <div class="input"><small>Display name</small>Sam Whitlow</div>
+          <div class="input"><small>Handle</small>@samwhitlow</div>
+          <span class="btn" style="margin-top:auto">Continue</span>
+        </div>
+        <div class="screen" data-at="1" data-until="2">
+          <p class="eyebrow">Step 2 of 4</p>
+          <h3>Scan your document</h3>
+          <p class="sub">Hold it inside the frame.</p>
+          <div class="scan"><div class="face"></div><div class="rows"><i></i><i></i><i></i><i></i></div><div class="mrz"></div><div class="corners"></div><div class="beam"></div></div>
+          <p class="sub" style="text-align:center">Sent to the verification provider, not to Moot.</p>
+        </div>
+        <div class="screen" data-at="2" data-until="3">
+          <p class="eyebrow">Step 3 of 4</p>
+          <h3>Liveness check</h3>
+          <p class="sub">Look at the camera and turn your head slowly.</p>
+          <div class="live"><div class="head"></div><svg viewBox="0 0 190 190"><circle class="track" cx="95" cy="95" r="90"/><circle class="ring" cx="95" cy="95" r="90"/></svg></div>
+          <p class="sub" style="text-align:center">Checking you're a live person…</p>
+        </div>
+        <div class="screen" data-at="3" data-until="4">
+          <p class="eyebrow">Step 4 of 4</p>
+          <h3>Checking</h3>
+          <p class="sub">This takes a few seconds.</p>
+          <div class="checks">
+            <div class="check" style="transition-delay:.15s"><span class="tick">✓</span>Document is genuine</div>
+            <div class="check" style="transition-delay:.75s"><span class="tick">✓</span>A live person matches it</div>
+            <div class="check" style="transition-delay:1.35s"><span class="tick">✓</span>No existing Moot account</div>
+          </div>
+        </div>
+        <div class="screen" data-at="4">
+          <span class="badge" style="align-self:flex-start">✓ Verified human</span>
+          <h3>You're in, Sam.</h3>
+          <p class="sub">Here is everything Moot received about you.</p>
+          <div class="facts">
+            <div><span>Verified</span><span>Yes</span></div>
+            <div><span>Provider reference</span><span>ref_7f3k…q2</span></div>
+            <div><span>Document country</span><span><b>GB</b> United Kingdom</span></div>
+          </div>
+          <p class="never">Never held by Moot: your legal name, photos of your ID or face, document numbers, your address.</p>
+          <span class="btn" style="margin-top:auto">Go to your feed</span>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ 2. POSTING ============ -->
+<section class="scene flip" data-steps="5" id="posting">
+  <div class="sticky"><div class="wrap scene-grid">
+    <div class="caps-col">
+      <p class="eyebrow">2 · Posting</p>
+      <div class="pips"></div>
+      <div class="caps">
+        <div class="cap" data-at="0" data-until="1"><h2>Say something. In your own words.</h2><p>Spellcheck and translation are fine. AI-written posts and AI-made pictures are not.</p></div>
+        <div class="cap" data-at="1" data-until="2"><h2>Choose who it's for.</h2><p>Each post goes either to the people who follow you or to one village: a topic that others have chosen to join.</p></div>
+        <div class="cap" data-at="2" data-until="3"><h2>Every post shows where it came from.</h2><p>Only ever the country. It's enough to show when a "local" voice is really posting from somewhere else.</p></div>
+        <div class="cap" data-at="3" data-until="4"><h2>A feed in the order it happened.</h2><p>Newest first, from people you follow and villages you've joined. No view counts to chase, so nobody is farming them.</p></div>
+        <div class="cap" data-at="4"><h2>Adverts stay in their place.</h2><p>Between posts, sold only by Moot, never on anyone's content. If you value someone's posts you can give to them directly.</p></div>
+      </div>
+    </div>
+    <div class="stage-col">
+      <div class="device">
+        <div class="device-head">Home <span class="pill">Newest first</span></div>
+        <div class="device-body">
+          <div class="composer">
+            <div class="composer-top">
+              <img class="av" src="img/av-hazel.jpg" alt="">
+              <div>
+                <div class="typed show" data-at="0" data-until="2" data-type="First frost on the allotment this morning. The leeks don't care. I do."></div>
+                <img class="thumb show" data-at="0" data-until="2" src="img/post-allotment.jpg" alt="">
+                <div class="placeholder show" data-at="2">What's on your mind, Hazel?</div>
+              </div>
+            </div>
+            <div class="composer-foot">
+              <span class="pill">Post to: <b class="show on" data-at="0" data-until="1">My followers</b><b class="show" data-at="1" style="color:var(--moss)">Gardening</b> ▾</span>
+              <span class="btn small">Post</span>
+            </div>
+            <div class="menu fade" data-at="1" data-until="2">
+              <div>My followers</div><div class="sel">Gardening ✓</div><div>Local history</div><div>Calder Road allotment holders 🔒</div>
+            </div>
+          </div>
+
+          <div class="drop" data-at="3" style="transition-delay:.5s"><div class="in">
+            <article class="post"><img class="av" src="img/av-tariq.jpg" alt=""><div>
+              <div class="ph"><b>Tariq B.</b><span class="h">@tariq_bakes · now</span><span class="pill village">Baking</span></div>
+              <p>Sourdough attempt nine. It rose. I'd like that noted for the record.</p>
+              <img class="photo" src="img/post-sourdough.jpg" alt="">
+              <div class="meta"><span class="pill">Posted from <span class="cc">GB</span> United Kingdom</span></div>
+            </div></article>
+          </div></div>
+
+          <div class="drop" data-at="4"><div class="in">
+            <div class="ad"><small>Advert · sold by Moot · reviewed by a person</small><b>Calder Valley Cycles</b> — winter servicing from £35.</div>
+          </div></div>
+
+          <div class="drop" data-at="3"><div class="in">
+            <article class="post"><img class="av" src="img/av-dev.jpg" alt=""><div>
+              <div class="ph"><b>Dev Okafor</b><span class="h">@devokafor · 1 min</span></div>
+              <p>Three days in Lisbon and I've eaten nothing that wasn't a custard tart. Back Tuesday.</p>
+              <img class="photo" src="img/post-tarts.jpg" alt="">
+              <div class="meta"><span class="pill away">Posted from <span class="cc">PT</span> Portugal</span><span class="pill">Verified country <span class="cc">GB</span></span></div>
+            </div></article>
+          </div></div>
+
+          <div class="drop" data-at="2"><div class="in">
+            <article class="post"><img class="av" src="img/av-hazel.jpg" alt=""><div>
+              <div class="ph"><b>Hazel on the Tyne</b><span class="h">@hazel_tyne · 2 min</span><span class="pill village">Gardening</span></div>
+              <p>First frost on the allotment this morning. The leeks don't care. I do.</p>
+              <img class="photo" src="img/post-allotment.jpg" alt="">
+              <div class="meta"><span class="pill">Posted from <span class="cc">GB</span> United Kingdom</span></div>
+              <div class="acts"><span>Reply 14</span><span>Like 212</span><span class="give">Give</span></div>
+            </div></article>
+          </div></div>
+
+          <article class="post"><img class="av" src="img/av-niamh.jpg" alt=""><div>
+            <div class="ph"><b>Niamh</b><span class="h">@quietcartographer · 3 h</span><span class="pill village">Local history</span></div>
+            <p>Finished redrawing the old parish boundaries. Two villages have been arguing over the same hedge since 1840.</p>
+            <div class="meta"><span class="pill">Posted from <span class="cc">GB</span> United Kingdom</span></div>
+            <div class="acts"><span>Reply 22</span><span>Like 389</span><span class="give">Give</span></div>
+          </div></article>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ 3. VILLAGE ============ -->
+<section class="scene" data-steps="5" id="village">
+  <div class="sticky"><div class="wrap scene-grid">
+    <div class="caps-col">
+      <p class="eyebrow">3 · Villages</p>
+      <div class="pips"></div>
+      <div class="caps">
+        <div class="cap" data-at="0" data-until="1"><h2>Find your village.</h2><p>A village is a topic you join: gardening, music, engineering, football. Its posts land on your home feed.</p></div>
+        <div class="cap" data-at="1" data-until="2"><h2>Talk to people who care about the same things.</h2><p>Everyone replying is a verified person who chose to be here.</p></div>
+        <div class="cap" data-at="2" data-until="3"><h2>Nobody owns it.</h2><p>There are no moderators and no village rulebooks. The same few rules apply everywhere on Moot.</p></div>
+        <div class="cap" data-at="3" data-until="4"><h2>Conversations wander, like real ones.</h2><p>People drift in from other villages. That's how you meet someone you'd never have searched for.</p></div>
+        <div class="cap" data-at="4"><h2>Then follow the people you like.</h2><p>Villages are how you find your people. Following is how you keep them.</p></div>
+      </div>
+    </div>
+    <div class="stage-col">
+      <div class="device">
+        <div class="device-head">
+          <span>Gardening <span class="pill village" style="font-family:var(--sans)">4,212 members</span></span>
+          <span class="stack"><img class="av sm" src="img/av-owen.jpg" alt=""><img class="av sm" src="img/av-marguerite.jpg" alt=""><img class="av sm" src="img/av-tariq.jpg" alt=""></span>
+        </div>
+        <div class="device-body">
+          <article class="post"><img class="av" src="img/av-hazel.jpg" alt=""><div>
+            <div class="ph"><b>Hazel on the Tyne</b><span class="h">@hazel_tyne · 12 min</span></div>
+            <p>First frost on the allotment this morning. The leeks don't care. I do.</p>
+            <div class="meta"><span class="pill">Posted from <span class="cc">GB</span> United Kingdom</span></div>
+          </div></article>
+
+          <div class="drop" data-at="1"><div class="in"><article class="post reply"><img class="av" src="img/av-owen.jpg" alt=""><div>
+            <div class="ph"><b>Owen</b><span class="h">@owen_plot14 · 9 min</span></div>
+            <p>Minus four on plot 14. My broad beans have filed a complaint.</p>
+          </div></article></div></div>
+
+          <div class="drop" data-at="2"><div class="in"><article class="post reply"><img class="av" src="img/av-marguerite.jpg" alt=""><div>
+            <div class="ph"><b>Marguerite</b><span class="h">@marguerite_grows · 7 min</span>
+              <span class="pill show on" data-at="0" data-until="4">Follow</span><span class="pill village show" data-at="4">Following ✓</span></div>
+            <p>Leave the leeks, they're sweeter after a frost. Fleece the beans tonight though, Owen.</p>
+          </div></article></div></div>
+
+          <div class="drop" data-at="3"><div class="in"><article class="post reply"><img class="av" src="img/av-tariq.jpg" alt=""><div>
+            <div class="ph"><b>Tariq B.</b><span class="h">@tariq_bakes · 4 min</span><span class="pill">from Baking</span></div>
+            <p>Wandered in from Baking to ask what to do with nine leeks. Asking for a friend who is me.</p>
+          </div></article></div></div>
+
+          <div class="drop" data-at="3" style="transition-delay:.7s"><div class="in"><article class="post reply"><img class="av" src="img/av-hazel.jpg" alt=""><div>
+            <div class="ph"><b>Hazel on the Tyne</b><span class="h">@hazel_tyne · 2 min</span></div>
+            <p>Leek and potato soup, Tariq. Then bake something to go with it, obviously.</p>
+          </div></article></div></div>
+        </div>
+        <div class="toast" data-at="4">You followed Marguerite</div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ 4. HAMLET ============ -->
+<section class="scene flip night" data-steps="4" id="hamlet">
+  <div class="sticky"><div class="wrap scene-grid">
+    <div class="caps-col">
+      <p class="eyebrow">4 · Hamlets</p>
+      <div class="pips"></div>
+      <div class="caps">
+        <div class="cap" data-at="0" data-until="1"><h2>Some conversations are smaller.</h2><p>A hamlet is a private village for up to 150 people. You can only get in by invitation.</p></div>
+        <div class="cap" data-at="1" data-until="2"><h2>Only members can see inside.</h2><p>It doesn't appear in search or on anyone's public profile. It's the quiz team, the family, the street.</p></div>
+        <div class="cap" data-at="2" data-until="3"><h2>Still real people. Still the same rules.</h2><p>Everyone inside is verified, so you know who you're talking to. No bots and no AI content here either.</p></div>
+        <div class="cap" data-at="3"><h2>Private means private.</h2><p>No adverts based on what's said. Moot staff don't browse hamlets, and see a post only if a member reports it.</p></div>
+      </div>
+    </div>
+    <div class="stage-col">
+      <div class="device">
+        <div class="device-head"><span>Calder Road allotment holders</span><span class="lock">Private</span></div>
+        <div class="device-body">
+          <div class="drop" data-at="1"><div class="in"><article class="post"><img class="av" src="img/av-owen.jpg" alt=""><div>
+            <div class="ph"><b>Owen</b><span class="h">@owen_plot14 · 1 h</span></div>
+            <p>Water's off at the top tap till Saturday. Use the trough by the gate.</p>
+          </div></article></div></div>
+          <div class="drop" data-at="1" style="transition-delay:.6s"><div class="in"><article class="post"><img class="av" src="img/av-hazel.jpg" alt=""><div>
+            <div class="ph"><b>Hazel on the Tyne</b><span class="h">@hazel_tyne · 40 min</span></div>
+            <p>Seed swap this Sunday, 10am at the shed. Bring your spares.</p>
+          </div></article></div></div>
+          <div class="drop" data-at="2"><div class="in"><article class="post"><img class="av" src="img/av-marguerite.jpg" alt=""><div>
+            <div class="ph"><b>Marguerite</b><span class="h">@marguerite_grows · 5 min</span></div>
+            <p>Too many squash again. Barrow's by plot 9, help yourselves.</p>
+            <img class="photo" src="img/post-squash.jpg" alt="">
+          </div></article></div></div>
+          <div class="drop" data-at="2" style="transition-delay:.9s"><div class="in"><article class="post"><img class="av" src="img/av-sam.jpg" alt=""><div>
+            <div class="ph"><b>Sam Whitlow</b><span class="h">@samwhitlow · now</span></div>
+            <p>I'll take two. Thanks Marguerite.</p>
+          </div></article></div></div>
+          <div class="notes fade" data-at="3">
+            <span class="pill">31 members</span><span class="pill">Invitation only</span><span class="pill">Hidden from search</span><span class="pill">No topic adverts</span><span class="pill">Same rules as everywhere</span>
+          </div>
+        </div>
+        <div class="gate" id="gate">
+          <div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.500V7.500a4 4 0 018 0v3"/></svg>
+            <h3>Calder Road allotment holders</h3>
+            <p style="color:#c3cbc2">Private hamlet · 31 members</p>
+            <div class="invite"><img class="av" src="img/av-hazel.jpg" alt=""><span><b>Hazel on the Tyne</b> invited you to join.</span><span class="btn small cream">Accept</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ 5. SLOP ============ -->
+<section class="scene" data-steps="5" id="slop">
+  <div class="sticky"><div class="wrap scene-grid">
+    <div class="caps-col">
+      <p class="eyebrow">5 · Keeping it human</p>
+      <div class="pips"></div>
+      <div class="caps">
+        <div class="cap" data-at="0" data-until="1"><h2>Sometimes someone tries it anyway.</h2><p>A generated picture, a generated caption, and a 46th post of the day. You know the type.</p></div>
+        <div class="cap" data-at="1" data-until="2"><h2>Anyone can report it.</h2><p>Reports come from verified people too, so false reporting has consequences of its own.</p></div>
+        <div class="cap" data-at="2" data-until="3"><h2>People decide. Software never does.</h2><p>Five members are drawn at random from the village. Each decides alone, and the majority view stands.</p></div>
+        <div class="cap" data-at="3" data-until="4"><h2>It's gone.</h2><p>The post is removed and everyone can see why. The person can appeal to Moot staff.</p></div>
+        <div class="cap" data-at="4"><h2>The strike follows the person.</h2><p>Not just the account. Three strikes is a permanent ban, and they can't come back under a new name.</p></div>
+      </div>
+    </div>
+    <div class="stage-col">
+      <div class="device">
+        <div class="device-head"><span>Gardening <span class="pill village" style="font-family:var(--sans)">4,212 members</span></span></div>
+        <div class="device-body">
+          <div class="drop on" data-at="0" data-until="3"><div class="in">
+            <article class="post" style="border-bottom:0"><span class="av letter">B</span><div>
+              <div class="ph"><b>Blooming Marvels</b><span class="h">@bloomingmarvels · 3 min</span><span class="pill warn show" data-at="1">7 reports</span></div>
+              <p>10 SHOCKING garden secrets the experts DON'T want you to know!! Number 7 will change your life. Follow for daily tips ✨🌱</p>
+              <img class="photo slop-photo" src="img/slop.jpg" alt="">
+              <div class="meta"><span class="pill">Posted from <span class="cc">GB</span> United Kingdom</span><span class="pill">46 posts today</span></div>
+            </div></article>
+          </div></div>
+          <div class="drop" data-at="3"><div class="in"><div class="tomb"><b>Post removed by a member panel.</b><br>Reason: AI-generated content. The author can appeal to Moot staff.</div></div></div>
+          <div class="drop" data-at="2"><div class="in"><div class="panel">
+            <h3>Member panel</h3>
+            <p style="font-size:13.500px;color:var(--muted)">Five members of Gardening, drawn at random. They can't see each other's answers.</p>
+            <div class="seats">
+              <span class="seat yes" style="transition-delay:.3s">✕</span><span class="seat yes" style="transition-delay:.8s">✕</span><span class="seat unsure" style="transition-delay:1.3s">?</span><span class="seat yes" style="transition-delay:1.8s">✕</span><span class="seat yes" style="transition-delay:2.3s">✕</span>
+            </div>
+            <p style="font-size:14px"><b>4 of 5:</b> breaks the rule "posts must be written by you".</p>
+          </div></div></div>
+          <div class="drop" data-at="4"><div class="in"><div class="strike">
+            <b>Strike recorded against the person behind @bloomingmarvels</b>
+            <div class="strikes"><i class="hit"></i><i class="hit"></i><i></i></div>
+            2 of 3. One more is a permanent ban that follows them, whatever name they use.
+          </div></div></div>
+        </div>
+        <div class="sheet" data-at="1" data-until="2">
+          <h3>Report this post</h3>
+          <div class="sel">AI-generated content ✓</div><div>Automated posting</div><div>Paid promotion</div><div>Abuse or harassment</div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ 6. JOIN ============ -->
+<section class="join" id="join">
+  <div class="wrap">
+    <h2>There's a seat left for you.</h2>
+    <p class="lede">Moot opens in the United Kingdom first, by invitation from the waiting list. Leave your email and reserve the name you want.</p>
+    <form class="waitlist" id="waitlist">
+      <label class="field">Email<input id="email" type="email" placeholder="you@example.co.uk" required></label>
+      <label class="field">@<input id="handle" type="text" placeholder="reserve a handle (optional)" maxlength="20"></label>
+      <button class="btn cream" type="submit">Join the waiting list</button>
+      <p class="note">We ask for your email and nothing else. Identity checks happen later, when your invite arrives.</p>
+    </form>
+    <div class="done" id="done" role="status"></div>
+    <div class="recap">
+      <span>Verified humans only</span><span>No bots</span><span>No AI content</span><span>Country shown on every post</span><span>Villages and private hamlets</span><span>No adverts on your posts</span><span>Give directly to people you like</span>
+    </div>
+    <p class="foot">Design demo, not a working service. All names, posts, pictures, adverts and figures are invented, and nothing you enter is saved. The photographs are generated placeholders. <a href="screens.html">See the individual app screens</a>.</p>
+  </div>
+</section>
+
+<script>
+  // Scroll-driven scenes: each .scene is tall, its .sticky child stays pinned,
+  // and scroll progress through the scene picks a step. Elements with data-at /
+  // data-until get the class "on" while their step range is active.
+  var scenes = [].slice.call(document.querySelectorAll('.scene'));
+  var gate = document.getElementById('gate');
+  var bar = document.getElementById('progress');
+  var frozen = /[?&]freeze=/.test(location.search);
+
+  scenes.forEach(function (s) {
+    var n = +s.dataset.steps;
+    s.style.height = 'calc(' + n + ' * 70vh + 100vh)';
+    s._els = [].slice.call(s.querySelectorAll('[data-at]'));
+    s._step = -2;
+    var pips = s.querySelector('.pips');
+    for (var i = 0; i < n; i++) pips.appendChild(document.createElement('i'));
+    s._pips = [].slice.call(pips.children);
+  });
+
+  function type(el, on) {
+    clearInterval(el._timer);
+    el.textContent = '';
+    if (!on) return;
+    var text = el.dataset.type, i = 0;
+    if (frozen) { el.textContent = text; return; }
+    el._timer = setInterval(function () {
+      el.textContent = text.slice(0, ++i);
+      if (i >= text.length) clearInterval(el._timer);
+    }, 24);
+  }
+
+  function apply(scene, step) {
+    scene._els.forEach(function (el) {
+      var at = +el.dataset.at;
+      var until = el.dataset.until === undefined ? Infinity : +el.dataset.until;
+      var on = step >= at && step < until;
+      if (on !== el.classList.contains('on') || scene._first) {
+        el.classList.toggle('on', on);
+        if (el.dataset.type !== undefined) type(el, on);
+      }
+    });
+    scene._pips.forEach(function (p, i) { p.classList.toggle('on', i <= step); });
+    if (scene.id === 'hamlet') gate.classList.toggle('off', step >= 1);
+  }
+
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var vh = window.innerHeight;
+    scenes.forEach(function (s) {
+      var r = s.getBoundingClientRect();
+      var n = +s.dataset.steps;
+      var p = Math.max(0, Math.min(1, -r.top / (s.offsetHeight - vh)));
+      var step = r.top > vh * 0.6 ? -1 : Math.min(n - 1, Math.floor(p * n));
+      if (step !== s._step) {
+        s._first = s._step === -2;
+        s._step = step;
+        apply(s, step);
+      }
+    });
+    var max = document.documentElement.scrollHeight - vh;
+    bar.style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 0) + '%';
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  // Optional direct link to a moment, e.g. ?shot=village,2 (scene id, step number from 0).
+  var shot = /[?&]shot=([a-z]+),(\d+)/.exec(location.search);
+  if (shot && document.getElementById(shot[1])) {
+    var target = document.getElementById(shot[1]);
+    window.scrollTo(0, target.offsetTop + (+shot[2] + 0.5) / +target.dataset.steps * (target.offsetHeight - window.innerHeight));
+  }
+  update();
+  // Optional still view of one moment with no scrolling, e.g. ?freeze=slop,2 (used for screenshots).
+  var freeze = /[?&]freeze=([a-z]+),(\d+)/.exec(location.search);
+  if (freeze && document.getElementById(freeze[1])) {
+    document.documentElement.classList.add('frozen');
+    var only = document.getElementById(freeze[1]);
+    [].slice.call(document.querySelectorAll('section')).forEach(function (sec) { if (sec !== only) sec.style.display = 'none'; });
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', onScroll);
+    if (only.classList.contains('scene')) {
+      only.style.height = '100vh';
+      for (var k = 0; k <= +freeze[2]; k++) apply(only, k);
+    }
+  }
+
+  // Waiting list: nothing is sent or stored.
+  document.getElementById('waitlist').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var handle = document.getElementById('handle').value.trim().replace(/^@/, '');
+    var done = document.getElementById('done');
+    done.textContent = "You're on the list" + (handle ? ', and @' + handle + ' is held for you' : '') + ". (Demo only: nothing was saved.)";
+    done.style.display = 'block';
+    this.style.display = 'none';
+  });
+</script>
+</body>
+</html>

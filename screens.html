@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Moot — a place for people. Only people.</title>
+<style>
+  :root {
+    --paper: #f5f1e6;
+    --card: #fffdf8;
+    --ink: #1b231f;
+    --muted: #5f6a63;
+    --line: #dcd5c2;
+    --moss: #1f4d3a;
+    --moss-soft: #e3ece4;
+    --ochre: #b9771c;
+    --ochre-soft: #f6e9d0;
+    --red: #9c3b2e;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; margin: 0; }
+  p { margin: 0; }
+  button { font: inherit; cursor: pointer; }
+  a { color: var(--moss); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* demo strip + header */
+  .demo-strip { background: var(--ink); color: #e9e4d6; font-size: 13px; text-align: center; padding: 6px 12px; }
+  header.top { position: sticky; top: 0; z-index: 5; background: rgba(245,241,230,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  .top-inner { display: flex; align-items: center; gap: 24px; height: 60px; }
+  .wordmark { display: flex; align-items: center; gap: 9px; font-family: var(--serif); font-size: 26px; font-weight: 600; letter-spacing: -.01em; color: var(--moss); background: none; border: 0; padding: 0; }
+  .wordmark svg { width: 26px; height: 26px; }
+  nav.tabs { display: flex; gap: 4px; overflow-x: auto; }
+  nav.tabs button { background: none; border: 0; padding: 8px 12px; border-radius: 999px; color: var(--muted); font-size: 15px; white-space: nowrap; }
+  nav.tabs button:hover { background: var(--moss-soft); color: var(--ink); }
+  nav.tabs button[aria-current="page"] { background: var(--moss); color: #fff; }
+  .top-cta { margin-left: auto; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; padding: 10px 18px; border: 1px solid var(--moss); background: var(--moss); color: #fff; font-weight: 600; font-size: 15px; }
+  .btn:hover { background: #17392b; }
+  .btn.ghost { background: transparent; color: var(--moss); }
+  .btn.ghost:hover { background: var(--moss-soft); }
+  .btn.small { padding: 6px 12px; font-size: 14px; }
+  .btn.warn { border-color: var(--red); background: transparent; color: var(--red); }
+  .btn.warn:hover { background: #f5e2de; }
+
+  .view { display: none; padding: 36px 0 72px; }
+  .view.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ochre); font-weight: 700; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+
+  /* pills and badges */
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--muted); white-space: nowrap; }
+  .pill .cc { font-weight: 700; font-size: 11px; letter-spacing: .04em; color: var(--ink); background: var(--paper); border-radius: 4px; padding: 0 4px; }
+  .pill.away { border-color: #e3c58f; background: var(--ochre-soft); color: #6d4610; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--moss); background: var(--moss-soft); border-radius: 999px; padding: 2px 8px; }
+  .badge svg { width: 12px; height: 12px; }
+
+  /* overview */
+  .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; padding: 28px 0 56px; }
+  .hero h1 { font-size: clamp(40px, 6vw, 64px); letter-spacing: -.02em; }
+  .hero h1 em { font-style: italic; color: var(--moss); }
+  .hero .lede { font-size: 19px; color: #3a443e; margin: 18px 0 26px; max-width: 34em; }
+  .waitlist { display: grid; gap: 10px; max-width: 460px; }
+  .field { display: flex; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
+  .field:focus-within { border-color: var(--moss); box-shadow: 0 0 0 3px var(--moss-soft); }
+  .field span { color: var(--muted); }
+  .field input { flex: 1; border: 0; outline: 0; background: none; font: inherit; padding: 12px 6px; min-width: 0; }
+  .waitlist .note { font-size: 13px; color: var(--muted); }
+  .waitlist-done { display: none; background: var(--moss-soft); border: 1px solid #c3d6c8; border-radius: 12px; padding: 14px 16px; max-width: 460px; }
+  .hero-preview { transform: rotate(1.2deg); box-shadow: 0 24px 50px -28px rgba(27,35,31,.45); }
+
+  .section-title { font-size: 32px; margin-bottom: 8px; }
+  .section-sub { color: var(--muted); max-width: 44em; margin-bottom: 26px; }
+  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 64px; }
+  .rule h3 { font-size: 20px; margin: 10px 0 6px; }
+  .rule p { color: #46504a; font-size: 15px; }
+  .rule .icon { width: 38px; height: 38px; border-radius: 10px; background: var(--moss-soft); color: var(--moss); display: grid; place-items: center; }
+  .rule .icon svg { width: 20px; height: 20px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 64px; counter-reset: step; }
+  .step { counter-increment: step; }
+  .step::before { content: counter(step); font-family: var(--serif); font-size: 44px; color: var(--ochre); line-height: 1; display: block; margin-bottom: 8px; }
+  .step h3 { font-size: 20px; margin-bottom: 6px; }
+  .step p { color: #46504a; font-size: 15px; }
+
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 64px; }
+  .compare ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+  .compare li { display: flex; gap: 10px; font-size: 15px; }
+  .compare li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 8px; }
+  .compare .keeps li::before { background: var(--moss); }
+  .compare .never li::before { background: var(--red); }
+  .closing { text-align: center; padding: 40px 20px; background: var(--moss); color: #f3efe2; border-radius: 20px; }
+  .closing h2 { font-size: 34px; margin-bottom: 10px; }
+  .closing .btn { background: #f3efe2; color: var(--moss); border-color: #f3efe2; margin-top: 18px; }
+
+  /* app shell */
+  .app { display: grid; grid-template-columns: 200px minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+  .side-nav { position: sticky; top: 84px; display: grid; gap: 2px; }
+  .side-nav button { text-align: left; background: none; border: 0; padding: 10px 12px; border-radius: 10px; font-size: 16px; color: var(--ink); display: flex; justify-content: space-between; align-items: center; }
+  .side-nav button:hover { background: var(--moss-soft); }
+  .side-nav button.on { font-weight: 700; color: var(--moss); }
+  .count { background: var(--ochre); color: #fff; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 7px; }
+  .rail { position: sticky; top: 84px; display: grid; gap: 16px; }
+  .rail h3 { font-size: 18px; margin-bottom: 8px; }
+  .rail .row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .rail .row:first-of-type { border-top: 0; }
+
+  .feed { display: grid; gap: 12px; }
+  .feed-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .feed-head h2 { font-size: 26px; }
+  .composer textarea { width: 100%; border: 0; outline: 0; resize: none; background: none; font: inherit; font-size: 18px; min-height: 64px; }
+  .composer-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 12px; }
+
+  .post { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-family: var(--serif); font-size: 18px; }
+  .avatar.lg { width: 88px; height: 88px; font-size: 36px; }
+  .post-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .post-head .name { font-weight: 700; }
+  .post-head .handle, .post-head .time { color: var(--muted); font-size: 14px; }
+  .post-body { margin: 6px 0 10px; font-size: 16.5px; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .post-actions { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .act { background: none; border: 0; color: var(--muted); font-size: 14px; padding: 6px 10px; border-radius: 999px; display: inline-flex; gap: 6px; align-items: center; }
+  .act:hover { background: var(--moss-soft); color: var(--ink); }
+  .act.liked { color: var(--red); font-weight: 700; }
+  .act.give { color: var(--ochre); font-weight: 600; }
+  .act.report { margin-left: auto; }
+  .own-views { font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 8px; }
+
+  .ad { border-style: dashed; background: #faf6ea; }
+  .ad-label { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .ad-body { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; }
+  .ad-art { height: 96px; border-radius: 10px; background: repeating-linear-gradient(135deg, #d8c9a3 0 10px, #e6dabb 10px 20px); }
+  .ad-why { font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+  /* profile */
+  .profile-head { display: grid; grid-template-columns: 88px 1fr auto; gap: 18px; align-items: center; }
+  .profile-head h2 { font-size: 30px; }
+  .stats { display: flex; gap: 18px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+  .stats b { color: var(--ink); }
+  .facts { display: grid; gap: 0; }
+  .facts .row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+  .facts .row:first-child { border-top: 0; }
+  .facts .row span:first-child { color: var(--muted); }
+
+  /* joining */
+  .join { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+  .stepper { display: flex; gap: 8px; margin-bottom: 22px; }
+  .stepper div { flex: 1; height: 6px; border-radius: 999px; background: var(--line); }
+  .stepper div.done { background: var(--moss); }
+  .join-step { display: none; }
+  .join-step.active { display: block; }
+  .join-step h2 { font-size: 28px; margin-bottom: 8px; }
+  .join-step p { color: #46504a; margin-bottom: 18px; max-width: 36em; }
+  .mock { border: 2px dashed var(--line); border-radius: 14px; height: 200px; display: grid; place-items: center; color: var(--muted); text-align: center; background: #faf7ee; margin-bottom: 18px; padding: 16px; }
+  .mock.face { width: 200px; border-radius: 50%; margin-left: auto; margin-right: auto; }
+  .join-nav { display: flex; justify-content: space-between; margin-top: 8px; }
+  .provider { font-size: 13px; color: var(--muted); margin-top: 16px; }
+
+  /* review */
+  .case-reason { display: inline-block; background: var(--ochre-soft); color: #6d4610; font-weight: 700; font-size: 13px; padding: 3px 10px; border-radius: 999px; margin-bottom: 12px; }
+  .quoted { border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0; }
+  .verdicts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .verdict-done { display: none; margin-top: 16px; background: var(--moss-soft); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+  ol.plain { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14.5px; color: #46504a; }
+
+  /* villages */
+  .pill.village { border-color: #c3d6c8; background: var(--moss-soft); color: var(--moss); font-weight: 600; }
+  .post-to { border: 0; background: none; font: inherit; color: var(--ink); font-weight: 600; outline: 0; cursor: pointer; }
+  .village-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .village { display: grid; gap: 6px; }
+  .village-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .village h3 { font-size: 19px; }
+  .village p { font-size: 14.500px; color: #46504a; }
+  .village .meta { font-size: 13px; color: var(--muted); }
+  .btn.joined { background: var(--moss-soft); color: var(--moss); border-color: #c3d6c8; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips.big .pill { font-size: 15px; padding: 6px 14px; }
+  .hamlet { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .hamlet:first-of-type { border-top: 0; }
+  .lock { font-size: 12px; font-weight: 700; color: #6d4610; background: var(--ochre-soft); border-radius: 999px; padding: 2px 8px; }
+  @media (max-width: 600px) { .village-grid { grid-template-columns: 1fr; } }
+
+  footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
+
+  @media (max-width: 980px) {
+    .hero, .join, .compare { grid-template-columns: 1fr; }
+    .hero-preview { transform: none; }
+    .rules, .steps { grid-template-columns: 1fr 1fr; }
+    .app { grid-template-columns: minmax(0, 1fr); }
+    .side-nav { display: none; }
+    .rail { position: static; }
+    .top-cta { display: none; }
+  }
+  @media (max-width: 600px) {
+    .rules, .steps { grid-template-columns: 1fr; }
+    .profile-head { grid-template-columns: 64px 1fr; }
+    .profile-head .avatar.lg { width: 64px; height: 64px; font-size: 26px; }
+    .profile-head .profile-cta { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-strip">Design demo. Every person, post, advert and number on this page is fictional, and nothing you enter is saved.</div>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <button class="wordmark" data-go="overview" aria-label="Moot home">
+      <svg viewBox="0 0 26 26" aria-hidden="true"><g fill="currentColor"><circle cx="13" cy="3.5" r="2.4"/><circle cx="20.4" cy="7.1" r="2.4"/><circle cx="22.3" cy="15.1" r="2.4"/><circle cx="17.1" cy="21.6" r="2.4"/><circle cx="8.9" cy="21.6" r="2.4"/><circle cx="3.7" cy="15.1" r="2.4"/><circle cx="5.6" cy="7.1" r="2.4"/></g></svg>
+      moot
+    </button>
+    <nav class="tabs" aria-label="Demo screens">
+      <button data-go="overview">Overview</button>
+      <button data-go="feed">Feed</button>
+      <button data-go="villages">Villages</button>
+      <button data-go="profile">Profile</button>
+      <button data-go="joining">Joining</button>
+      <button data-go="review">Panel duty</button>
+    </nav>
+    <button class="btn small top-cta" data-go="overview" data-focus="email">Join the waiting list</button>
+  </div>
+</header>
+
+<!-- ================= OVERVIEW ================= -->
+<main>
+<section class="view" id="overview">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Launching first in the United Kingdom</p>
+        <h1>A place for people. <em>Only people.</em></h1>
+        <p class="lede">Moot is a social network where every account is one verified human. No bots, no AI-generated posts, and nobody paid by the view to flood your feed.</p>
+
+        <form class="waitlist" id="waitlist">
+          <label class="field"><span class="small">Email</span><input id="email" type="email" placeholder="you@example.co.uk" required></label>
+          <label class="field"><span>@</span><input id="handle" type="text" placeholder="reserve a handle (optional)" maxlength="20"></label>
+          <button class="btn" type="submit">Join the waiting list</button>
+          <p class="note">We ask for your email and nothing else. Identity checks happen later, when your invite arrives.</p>
+        </form>
+        <div class="waitlist-done" id="waitlist-done" role="status"></div>
+      </div>
+
+      <div class="card hero-preview">
+        <div class="post">
+          <div class="avatar" style="background:#7a5c2e">H</div>
+          <div>
+            <div class="post-head">
+              <span class="name">Hazel on the Tyne</span>
+              <span class="badge"><svg viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified human</span>
+              <span class="handle">@hazel_tyne</span>
+            </div>
+            <p class="post-body">First frost on the allotment this morning. The leeks don't care. I do.</p>
+            <div class="post-meta"><span class="pill">Posted from <span class="cc">GB</span> United Kingdom</span></div>
+            <div class="post-actions">
+              <span class="act">Reply 14</span><span class="act">Like 212</span><span class="act give">Give</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">The rules that make it different</h2>
+    <p class="section-sub">Most platforms pay for attention, so they fill up with whatever grabs it. Moot removes the payoff, then checks that everyone posting is a real person.</p>
+    <div class="rules">
+      <div class="card rule">
+        <div class="icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="7" r="3.2"/><path d="M3.5 17c.8-3.4 3.3-5 6.5-5s5.700 1.600 6.500 5"/></svg></div>
+        <h3>One person, one account</h3>
+        <p>Everyone passes a document and liveness check before they can post. Use your own name or a pseudonym; either way there is one real person behind it.</p>
+      </div>
+      <div class="card rule">
+        <div class="icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="6" width="12" height="9" rx="2"/><path d="M10 3v3M2 2l16 16"/></svg></div>
+        <h3>No bots</h3>
+        <p>There is no posting API and no automation. Break the rules and the ban follows you, not just the account.</p>
+      </div>
+      <div class="card rule">
+        <div class="icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l2.500-.500L15 6l-2-2-8.500 8.500L4 15z"/></svg></div>
+        <h3>Written by you</h3>
+        <p>Spellcheck and translation are fine. AI-written posts and AI-made images, video and audio are not.</p>
+      </div>
+      <div class="card rule">
+        <div class="icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 18s5.500-5 5.500-9.500a5.500 5.500 0 10-11 0C4.500 13 10 18 10 18z"/><circle cx="10" cy="8.500" r="2"/></svg></div>
+        <h3>See where posts come from</h3>
+        <p>Every post shows the country it was sent from, and every profile shows a verified country. Only ever the country, never anything closer.</p>
+      </div>
+      <div class="card rule">
+        <div class="icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 8h14"/></svg></div>
+        <h3>Adverts kept in their place</h3>
+        <p>Adverts sit between posts and are sold only by Moot. Nobody earns from views, so nobody is paid to farm them. A subscription removes adverts entirely.</p>
+      </div>
+      <div class="card rule">
+        <div class="icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16.500S3.500 12.600 3.500 8a3.300 3.300 0 016.500-1 3.300 3.300 0 016.500 1c0 4.600-6.500 8.500-6.500 8.500z"/></svg></div>
+        <h3>Give directly</h3>
+        <p>If you value someone's posts, you can give to them. All of it goes to the person, and giving never buys reach.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">Find your villages</h2>
+    <p class="section-sub">Villages are topics you can join to find people who share your interests. Nobody owns them and nobody moderates them. The same rules apply everywhere on Moot.</p>
+    <div class="chips big" style="margin-bottom:16px">
+      <span class="pill village">Gardening</span><span class="pill village">Music</span><span class="pill village">Football</span><span class="pill village">Engineering</span><span class="pill village">IT and software</span><span class="pill village">Baking</span><span class="pill village">Local history</span><span class="pill village">Books</span><span class="pill village">Walking</span><span class="pill village">Film and TV</span><span class="pill village">Parenting</span><span class="pill village">Cycling</span>
+    </div>
+    <p class="small muted" style="margin-bottom:64px">Want somewhere smaller? A hamlet is a private, invite-only village for up to 150 people. <a href="#villages" data-go="villages">See how villages look</a></p>
+
+    <h2 class="section-title">How joining works</h2>
+    <p class="section-sub">Invites go out in waves from the waiting list, starting in the UK.</p>
+    <div class="steps">
+      <div class="card step"><h3>Join the list</h3><p>Leave an email and reserve a handle if you like. That is all we ask for at this stage.</p></div>
+      <div class="card step"><h3>Verify once</h3><p>When your invite arrives, a specialist provider checks your ID document and that you are a live person. It takes a couple of minutes.</p></div>
+      <div class="card step"><h3>Post as a person</h3><p>Pick the name you want to be known by and start talking to other verified people.</p></div>
+    </div>
+
+    <h2 class="section-title">What Moot knows about you</h2>
+    <p class="section-sub">Your documents stay with the verification provider. Moot receives only the answer.</p>
+    <div class="compare">
+      <div class="card keeps">
+        <h3>Moot keeps</h3>
+        <ul><li>That you passed verification</li><li>A reference number from the provider</li><li>The country of your document</li></ul>
+      </div>
+      <div class="card never">
+        <h3>Moot never holds</h3>
+        <ul><li>Your legal name</li><li>Photos of your ID or your face</li><li>Document numbers or your address</li></ul>
+      </div>
+    </div>
+
+    <div class="closing">
+      <h2>Come and talk to people.</h2>
+      <p>The waiting list is open. UK invites go out first.</p>
+      <button class="btn" data-go="overview" data-focus="email">Join the waiting list</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEED ================= -->
+<section class="view" id="feed">
+  <div class="wrap app">
+    <aside class="side-nav" aria-label="App navigation">
+      <button class="on">Home</button>
+      <button data-go="villages">Villages</button>
+      <button>Notifications <span class="count">3</span></button>
+      <button data-go="profile">Profile</button>
+      <button data-go="review">Panel duty <span class="count">2</span></button>
+      <button>Settings</button>
+    </aside>
+
+    <div class="feed">
+      <div class="feed-head"><h2>Home</h2><span class="small muted">Newest first, from people you follow and villages you've joined</span></div>
+
+      <div class="card composer">
+        <textarea placeholder="What's on your mind, Sam?" aria-label="Write a post"></textarea>
+        <div class="composer-foot">
+          <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="pill">Post to <select class="post-to" aria-label="Post to"><option>My followers</option><option>Gardening</option><option>Local history</option><option>Thursday quiz team (hamlet)</option></select></label><span class="pill">Posting from <span class="cc">GB</span> United Kingdom</span></span>
+          <button class="btn small">Post</button>
+        </div>
+      </div>
+
+      <article class="card post">
+        <div class="avatar" style="background:#7a5c2e">H</div>
+        <div>
+          <div class="post-head"><span class="name">Hazel on the Tyne</span><span class="handle">@hazel_tyne</span><span class="time">· 12 min</span><span class="pill village">Gardening</span></div>
+          <p class="post-body">First frost on the allotment this morning. The leeks don't care. I do.</p>
+          <div class="post-meta"><span class="pill">Posted from <span class="cc">GB</span> United Kingdom</span></div>
+          <div class="post-actions"><button class="act">Reply 14</button><button class="act like" data-n="212">Like 212</button><button class="act give">Give</button><button class="act report">Report</button></div>
+        </div>
+      </article>
+
+      <article class="card post">
+        <div class="avatar" style="background:#2f5d7c">D</div>
+        <div>
+          <div class="post-head"><span class="name">Dev Okafor</span><span class="handle">@devokafor</span><span class="time">· 41 min</span></div>
+          <p class="post-body">Three days into Lisbon and I have eaten nothing that wasn't a custard tart. No regrets. Back Tuesday, Leeds, save me a seat at quiz.</p>
+          <div class="post-meta">
+            <span class="pill away">Posted from <span class="cc">PT</span> Portugal</span>
+            <span class="pill">Verified country <span class="cc">GB</span></span>
+          </div>
+          <div class="post-actions"><button class="act">Reply 6</button><button class="act like" data-n="58">Like 58</button><button class="act give">Give</button><button class="act report">Report</button></div>
+        </div>
+      </article>
+
+      <aside class="card ad" aria-label="Advert">
+        <div class="ad-label"><span>Advert · sold by Moot</span><span>Reviewed by a person</span></div>
+        <div class="ad-body">
+          <div class="ad-art" role="img" aria-label="Placeholder advert image"></div>
+          <div>
+            <h3 style="font-size:19px">Calder Valley Cycles</h3>
+            <p class="small" style="margin-top:4px">Winter servicing from £35. Booked in and back to you within the week.</p>
+          </div>
+        </div>
+        <p class="ad-why">You're seeing this because you're in the UK. Moot adverts are never based on what you read or post. <a href="#" data-go="feed">Remove adverts for £4 a month</a></p>
+      </aside>
+
+      <article class="card post">
+        <div class="avatar" style="background:#1f4d3a">S</div>
+        <div>
+          <div class="post-head"><span class="name">Sam Whitlow</span><span class="handle">@samwhitlow</span><span class="time">· 2 h</span><span class="pill">You</span></div>
+          <p class="post-body">Does anyone else's bus timetable feel more like a suggestion? Asking from a shelter in the rain, forty minutes in.</p>
+          <div class="post-meta"><span class="pill">Posted from <span class="cc">GB</span> United Kingdom</span></div>
+          <div class="post-actions"><button class="act">Reply 31</button><button class="act like" data-n="407">Like 407</button></div>
+          <p class="own-views">1,204 views. Only you can see this number.</p>
+        </div>
+      </article>
+
+      <article class="card post">
+        <div class="avatar" style="background:#8a3f5c">N</div>
+        <div>
+          <div class="post-head"><span class="name">Niamh</span><span class="handle">@quietcartographer</span><span class="time">· 3 h</span><span class="pill village">Local history</span></div>
+          <p class="post-body">Finished redrawing the old parish boundaries for the library project. Six weeks of evenings. Turns out two villages have been arguing over the same hedge since 1840.</p>
+          <div class="post-meta">
+            <span class="pill">Posted from <span class="cc">GB</span> United Kingdom</span>
+            <span class="pill">Verified country <span class="cc">IE</span></span>
+          </div>
+          <div class="post-actions"><button class="act">Reply 22</button><button class="act like" data-n="389">Like 389</button><button class="act give">Give</button><button class="act report">Report</button></div>
+        </div>
+      </article>
+
+      <article class="card post">
+        <div class="avatar" style="background:#5b5b2a">T</div>
+        <div>
+          <div class="post-head"><span class="name">Tariq B.</span><span class="handle">@tariq_bakes</span><span class="time">· 5 h</span><span class="pill village">Baking</span></div>
+          <p class="post-body">Sourdough attempt nine. It rose. I'd like that noted for the record after attempts one to eight.</p>
+          <div class="post-meta"><span class="pill">Posted from <span class="cc">GB</span> United Kingdom</span></div>
+          <div class="post-actions"><button class="act">Reply 9</button><button class="act like" data-n="143">Like 143</button><button class="act give">Give</button><button class="act report">Report</button></div>
+        </div>
+      </article>
+    </div>
+
+    <aside class="rail">
+      <div class="card">
+        <h3>Your account</h3>
+        <div class="row"><span class="muted">Status</span><span class="badge">Verified human</span></div>
+        <div class="row"><span class="muted">Verified country</span><span><b>GB</b> United Kingdom</span></div>
+        <div class="row"><span class="muted">Strikes</span><span>None</span></div>
+      </div>
+      <div class="card">
+        <h3>Panel duty</h3>
+        <p class="small muted" style="margin-bottom:12px">You've been drawn to help decide 2 reports. It takes about a minute each.</p>
+        <button class="btn small ghost" data-go="review">Open cases</button>
+      </div>
+      <div class="card">
+        <h3>Go advert-free</h3>
+        <p class="small muted" style="margin-bottom:12px">£4 a month removes every advert. It doesn't buy reach, badges or anything else.</p>
+        <button class="btn small">Subscribe</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= VILLAGES ================= -->
+<section class="view" id="villages">
+  <div class="wrap app">
+    <aside class="side-nav" aria-label="App navigation">
+      <button data-go="feed">Home</button>
+      <button class="on">Villages</button>
+      <button>Notifications <span class="count">3</span></button>
+      <button data-go="profile">Profile</button>
+      <button data-go="review">Panel duty <span class="count">2</span></button>
+      <button>Settings</button>
+    </aside>
+
+    <div class="feed">
+      <div class="feed-head"><h2>Villages</h2><span class="small muted">Join topics to see their posts on your home feed</span></div>
+
+      <div class="card">
+        <h3 style="font-size:18px;margin-bottom:10px">Your villages</h3>
+        <div class="chips"><span class="pill village">Gardening</span><span class="pill village">Local history</span></div>
+      </div>
+
+      <div class="village-grid">
+        <div class="card village"><div class="village-top"><h3>Gardening</h3><button class="btn small joined" data-join>Joined</button></div><p>Allotments, window boxes and whatever is eating the brassicas.</p><span class="meta">4,212 members</span></div>
+        <div class="card village"><div class="village-top"><h3>Local history</h3><button class="btn small joined" data-join>Joined</button></div><p>Old maps, parish records and the stories behind street names.</p><span class="meta">1,870 members</span></div>
+        <div class="card village"><div class="village-top"><h3>Music</h3><button class="btn small ghost" data-join>Join</button></div><p>What you're listening to, playing and going to see.</p><span class="meta">9,640 members</span></div>
+        <div class="card village"><div class="village-top"><h3>Football</h3><button class="btn small ghost" data-join>Join</button></div><p>Every level, from the top flight to Sunday league.</p><span class="meta">12,305 members</span></div>
+        <div class="card village"><div class="village-top"><h3>Engineering</h3><button class="btn small ghost" data-join>Join</button></div><p>People who build, fix and maintain physical things.</p><span class="meta">3,118 members</span></div>
+        <div class="card village"><div class="village-top"><h3>IT and software</h3><button class="btn small ghost" data-join>Join</button></div><p>Work, side projects and the printer that still won't connect.</p><span class="meta">6,774 members</span></div>
+        <div class="card village"><div class="village-top"><h3>Baking</h3><button class="btn small ghost" data-join>Join</button></div><p>Bread, cakes and honest photos of the failures.</p><span class="meta">5,031 members</span></div>
+        <div class="card village"><div class="village-top"><h3>Books</h3><button class="btn small ghost" data-join>Join</button></div><p>What you're reading and whether it was worth it.</p><span class="meta">7,260 members</span></div>
+        <div class="card village"><div class="village-top"><h3>Walking</h3><button class="btn small ghost" data-join>Join</button></div><p>Routes, boots and weather that wasn't forecast.</p><span class="meta">4,889 members</span></div>
+        <div class="card village"><div class="village-top"><h3>Film and TV</h3><button class="btn small ghost" data-join>Join</button></div><p>What to watch tonight, argued over politely.</p><span class="meta">8,412 members</span></div>
+      </div>
+
+      <div class="card">
+        <div class="village-top" style="margin-bottom:6px"><h3 style="font-size:20px">Your hamlets</h3><button class="btn small ghost">Start a hamlet</button></div>
+        <p class="small muted" style="margin-bottom:8px">Private, invite-only villages for up to 150 people. Only members can see them.</p>
+        <div class="hamlet"><div><b>Thursday quiz team</b> <span class="lock">Private</span><div class="small muted">9 members · last post 20 min ago</div></div><button class="btn small ghost">Open</button></div>
+        <div class="hamlet"><div><b>Whitlow family</b> <span class="lock">Private</span><div class="small muted">14 members · last post yesterday</div></div><button class="btn small ghost">Open</button></div>
+        <div class="hamlet"><div><b>Calder Road allotment holders</b> <span class="lock">Private</span><div class="small muted">31 members · last post 3 h ago</div></div><button class="btn small ghost">Open</button></div>
+      </div>
+    </div>
+
+    <aside class="rail">
+      <div class="card">
+        <h3>How villages work</h3>
+        <ol class="plain">
+          <li>A village is a topic. Join it and its posts appear on your home feed.</li>
+          <li>Nobody owns a village and there are no moderators.</li>
+          <li>The same rules apply in every village, enforced the same way: reports, member panels and Moot staff.</li>
+          <li>Each post goes either to your followers or to one village.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Hamlets</h3>
+        <p class="small muted">A hamlet is a private village of up to 150 people. You join by invitation, and only members can see what's posted. Moot's rules still apply, and any member can report a post.</p>
+      </div>
+      <div class="card">
+        <h3>Adverts in villages</h3>
+        <p class="small muted">Adverts in a village match its topic, never your activity. Hamlets carry no topic-based adverts.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= PROFILE ================= -->
+<section class="view" id="profile">
+  <div class="wrap app">
+    <aside class="side-nav" aria-label="App navigation">
+      <button data-go="feed">Home</button>
+      <button data-go="villages">Villages</button>
+      <button>Notifications <span class="count">3</span></button>
+      <button class="on">Profile</button>
+      <button data-go="review">Panel duty <span class="count">2</span></button>
+      <button>Settings</button>
+    </aside>
+
+    <div class="feed">
+      <div class="card">
+        <div class="profile-head">
+          <div class="avatar lg" style="background:#8a3f5c">N</div>
+          <div>
+            <h2>Niamh</h2>
+            <p class="muted">@quietcartographer</p>
+            <div class="stats"><span><b>1,902</b> followers</span><span><b>311</b> following</span><span>Joined March 2027</span></div>
+          </div>
+          <div class="profile-cta" style="display:flex;gap:8px"><button class="btn small">Follow</button><button class="btn small ghost">Give</button></div>
+        </div>
+        <p style="margin-top:16px">Maps, hedgerows and local history. Drawing the places people forgot to write down. Pseudonym, real person.</p>
+        <div class="post-meta" style="margin:14px 0 0">
+          <span class="badge">Verified human</span>
+          <span class="pill">Verified country <span class="cc">IE</span> Ireland</span>
+          <span class="pill">Usually posts from <span class="cc">GB</span> United Kingdom</span>
+        </div>
+      </div>
+
+      <article class="card post">
+        <div class="avatar" style="background:#8a3f5c">N</div>
+        <div>
+          <div class="post-head"><span class="name">Niamh</span><span class="handle">@quietcartographer</span><span class="time">· 3 h</span><span class="pill village">Local history</span></div>
+          <p class="post-body">Finished redrawing the old parish boundaries for the library project. Six weeks of evenings. Turns out two villages have been arguing over the same hedge since 1840.</p>
+          <div class="post-meta"><span class="pill">Posted from <span class="cc">GB</span> United Kingdom</span></div>
+          <div class="post-actions"><button class="act">Reply 22</button><button class="act like" data-n="389">Like 389</button><button class="act give">Give</button><button class="act report">Report</button></div>
+        </div>
+      </article>
+
+      <article class="card post">
+        <div class="avatar" style="background:#8a3f5c">N</div>
+        <div>
+          <div class="post-head"><span class="name">Niamh</span><span class="handle">@quietcartographer</span><span class="time">· 2 d</span></div>
+          <p class="post-body">Home for my mother's birthday. The map of the townland on her kitchen wall is one I drew at fifteen. It is wrong in at least four places and she won't let me fix it.</p>
+          <div class="post-meta"><span class="pill">Posted from <span class="cc">IE</span> Ireland</span></div>
+          <div class="post-actions"><button class="act">Reply 40</button><button class="act like" data-n="866">Like 866</button><button class="act give">Give</button><button class="act report">Report</button></div>
+        </div>
+      </article>
+    </div>
+
+    <aside class="rail">
+      <div class="card">
+        <h3>About this account</h3>
+        <div class="facts">
+          <div class="row"><span>Identity</span><span>Document and liveness checked</span></div>
+          <div class="row"><span>Verified country</span><span><b>IE</b> Ireland</span></div>
+          <div class="row"><span>Posts in last 90 days</span><span>94% from <b>GB</b>, 6% from <b>IE</b></span></div>
+          <div class="row"><span>Name shown</span><span>Pseudonym</span></div>
+          <div class="row"><span>Strikes</span><span>None</span></div>
+          <div class="row"><span>Account</span><span>Can't be sold or transferred</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Give to Niamh</h3>
+        <p class="small muted" style="margin-bottom:12px">All of it goes to Niamh, less the card processing fee. Moot takes nothing, and giving doesn't change what anyone sees.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small ghost">£2</button><button class="btn small ghost">£5</button><button class="btn small ghost">£10</button><button class="btn small ghost">Other</button></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= JOINING ================= -->
+<section class="view" id="joining">
+  <div class="wrap join">
+    <div class="card">
+      <div class="stepper" id="stepper"><div></div><div></div><div></div><div></div></div>
+
+      <div class="join-step" data-step="0">
+        <p class="eyebrow">Step 1 of 4</p>
+        <h2>Your invite is here. Pick a name.</h2>
+        <p>This is how other people will know you. It can be your real name or a pseudonym. Either way, there is one verified person behind it: you.</p>
+        <label class="field" style="margin-bottom:10px"><span class="small">Display name</span><input type="text" value="Sam Whitlow"></label>
+        <label class="field"><span>@</span><input type="text" value="samwhitlow"></label>
+      </div>
+
+      <div class="join-step" data-step="1">
+        <p class="eyebrow">Step 2 of 4</p>
+        <h2>Scan your ID document</h2>
+        <p>A passport or driving licence. This goes to our verification provider, not to Moot. We never see the image.</p>
+        <div class="mock">Camera view placeholder<br>Hold your document inside the frame</div>
+      </div>
+
+      <div class="join-step" data-step="2">
+        <p class="eyebrow">Step 3 of 4</p>
+        <h2>Show us you're here</h2>
+        <p>Look at the camera and turn your head slowly. This confirms a live person is holding the document, and that you don't already have an account.</p>
+        <div class="mock face">Camera view placeholder</div>
+      </div>
+
+      <div class="join-step" data-step="3">
+        <p class="eyebrow">Step 4 of 4</p>
+        <h2>You're in, Sam.</h2>
+        <p>You're a verified human on Moot. Here is everything we received from the provider, and it's all we'll ever hold about your identity.</p>
+        <div class="facts card" style="background:#faf7ee;margin-bottom:18px">
+          <div class="row"><span>Verified</span><span>Yes</span></div>
+          <div class="row"><span>Provider reference</span><span>ref_7f3k…q2 (fictional)</span></div>
+          <div class="row"><span>Document country</span><span><b>GB</b> United Kingdom</span></div>
+        </div>
+        <button class="btn" data-go="feed">Go to your feed</button>
+      </div>
+
+      <div class="join-nav">
+        <button class="btn ghost small" id="join-back">Back</button>
+        <button class="btn small" id="join-next">Continue</button>
+      </div>
+      <p class="provider">Identity checks are carried out by a specialist verification provider (to be chosen).</p>
+    </div>
+
+    <aside style="display:grid;gap:16px">
+      <div class="card keeps compare" style="display:block;margin:0">
+        <h3 style="font-size:18px">Moot keeps</h3>
+        <ul style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px" class="small"><li>That you passed</li><li>A provider reference number</li><li>Your document's country</li></ul>
+      </div>
+      <div class="card">
+        <h3 style="font-size:18px">Moot never holds</h3>
+        <ul style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px" class="small"><li>Your legal name</li><li>Photos of your ID or face</li><li>Document numbers or address</li></ul>
+      </div>
+      <div class="card">
+        <h3 style="font-size:18px">Why we ask</h3>
+        <p class="small muted" style="margin-top:8px">One check keeps bots and duplicate accounts out for everyone. If someone is banned, they can't come back under a new name.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= REVIEW ================= -->
+<section class="view" id="review">
+  <div class="wrap join">
+    <div style="display:grid;gap:16px">
+      <div class="feed-head"><h2 style="font-size:28px">Panel duty</h2><span class="small muted">Case 1 of 2</span></div>
+
+      <div class="card">
+        <span class="case-reason">Reported as: AI-generated text</span>
+        <p class="muted small">Seven members reported this post. You are one of five panel members drawn at random. You don't follow this person and can't see who the other members are.</p>
+
+        <div class="quoted">
+          <div class="post-head"><span class="name">Account hidden during review</span><span class="time">· posted yesterday</span></div>
+          <p class="post-body">In today's fast-paced world, mindfulness is more important than ever. Here are 7 powerful ways to unlock your true potential and transform your morning routine into a journey of growth. Let's dive in!</p>
+          <div class="post-meta"><span class="pill">Posted from <span class="cc">GB</span> United Kingdom</span></div>
+        </div>
+
+        <div class="facts" style="margin-top:6px">
+          <div class="row"><span>Posts in the last 24 hours</span><span>46</span></div>
+          <div class="row"><span>Previous confirmed strikes</span><span>1</span></div>
+          <div class="row"><span>Rule in question</span><span>Posts must be written by you</span></div>
+        </div>
+
+        <p style="margin-top:16px;font-weight:600">Does this post break the rule?</p>
+        <div class="verdicts" id="verdicts">
+          <button class="btn warn" data-verdict="that it breaks the rule">Breaks the rule</button>
+          <button class="btn ghost" data-verdict="that it doesn't break the rule">Doesn't break it</button>
+          <button class="btn ghost" data-verdict="that you can't tell">Can't tell</button>
+        </div>
+        <div class="verdict-done" id="verdict-done" role="status"></div>
+      </div>
+    </div>
+
+    <aside style="display:grid;gap:16px">
+      <div class="card">
+        <h3 style="font-size:18px;margin-bottom:10px">How panels work</h3>
+        <ol class="plain">
+          <li>Five verified members are drawn at random for each case.</li>
+          <li>Each decides alone. The majority view stands.</li>
+          <li>Software never decides. It only sorts the queue.</li>
+          <li>The person can appeal to Moot staff.</li>
+          <li>Abuse and anything illegal goes straight to staff, not to panels.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3 style="font-size:18px;margin-bottom:8px">Your record</h3>
+        <div class="facts">
+          <div class="row"><span>Cases decided</span><span>38</span></div>
+          <div class="row"><span>Agreed with final outcome</span><span>92%</span></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Moot design demo. Not a working service. All names, posts, adverts and figures are invented for illustration.</div>
+</footer>
+
+<script>
+  // --- screen switching ---
+  var views = ['overview', 'feed', 'villages', 'profile', 'joining', 'review'];
+  function show(name, focusId) {
+    if (views.indexOf(name) === -1) name = 'overview';
+    views.forEach(function (v) { document.getElementById(v).classList.toggle('active', v === name); });
+    document.querySelectorAll('nav.tabs button').forEach(function (b) {
+      if (b.dataset.go === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+    window.scrollTo(0, 0);
+    if (focusId) { var el = document.getElementById(focusId); if (el) el.focus(); }
+  }
+  document.addEventListener('click', function (e) {
+    var go = e.target.closest('[data-go]');
+    if (go) { e.preventDefault(); show(go.dataset.go, go.dataset.focus); return; }
+    var like = e.target.closest('.act.like');
+    if (like) {
+      var on = like.classList.toggle('liked');
+      like.textContent = 'Like ' + (Number(like.dataset.n) + (on ? 1 : 0));
+    }
+  });
+  window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
+  show(location.hash.slice(1) || 'overview');
+
+  // --- join / leave a village ---
+  document.addEventListener('click', function (e) {
+    var j = e.target.closest('[data-join]');
+    if (!j) return;
+    var on = j.classList.toggle('joined');
+    j.classList.toggle('ghost', !on);
+    j.textContent = on ? 'Joined' : 'Join';
+  });
+
+  // --- waiting list (nothing is sent or stored) ---
+  document.getElementById('waitlist').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var handle = document.getElementById('handle').value.trim().replace(/^@/, '');
+    var done = document.getElementById('waitlist-done');
+    done.textContent = "You're on the list" + (handle ? ', and @' + handle + ' is held for you' : '') + ". (Demo only: nothing was saved.)";
+    done.style.display = 'block';
+    this.style.display = 'none';
+  });
+
+  // --- joining stepper ---
+  var step = 0, steps = document.querySelectorAll('.join-step'), bars = document.querySelectorAll('#stepper div');
+  var back = document.getElementById('join-back'), next = document.getElementById('join-next');
+  function renderStep() {
+    steps.forEach(function (s, i) { s.classList.toggle('active', i === step); });
+    bars.forEach(function (b, i) { b.classList.toggle('done', i <= step); });
+    back.style.visibility = step === 0 ? 'hidden' : 'visible';
+    next.style.visibility = step === steps.length - 1 ? 'hidden' : 'visible';
+  }
+  back.addEventListener('click', function () { if (step > 0) { step--; renderStep(); } });
+  next.addEventListener('click', function () { if (step < steps.length - 1) { step++; renderStep(); } });
+  renderStep();
+
+  // --- panel verdict ---
+  document.getElementById('verdicts').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-verdict]');
+    if (!b) return;
+    var done = document.getElementById('verdict-done');
+    done.textContent = 'Recorded ' + b.dataset.verdict + ". You'll see the outcome once all five members have decided. (Demo only.)";
+    done.style.display = 'block';
+    this.style.display = 'none';
+  });
+</script>
+</body>
+</html>
